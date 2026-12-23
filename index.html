@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>台灣PCB與銅箔基板進出口資料</title>
+  <meta name="description" content="台灣 PCB 電路板與 CCL 銅箔基板每月進出口金額、貿易餘額與 PCB 年度進出口國排行。資料來源：經濟部國際貿易署。">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="台灣PCB與銅箔基板進出口資料">
+  <meta property="og:description" content="PCB 電路板與 CCL 銅箔基板每月進出口、貿易餘額與年度進出口國排行。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232563eb'/%3E%3Crect x='7' y='15' width='4' height='10' fill='white'/%3E%3Crect x='14' y='9' width='4' height='16' fill='white'/%3E%3Crect x='21' y='12' width='4' height='13' fill='white'/%3E%3C/svg%3E">
+  <style>
+/* Design tokens: colors, type, spacing. Light by default, dark when the system asks for it. */
+:root {
+  --font-anthropic-sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-anthropic-serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+
+  --color-bg: #f3f5f8;
+  --color-panel: #ffffff;
+  --color-fg: #111827;
+  --color-fg-muted: #5b6474;
+  --color-border-line: #e2e6ec;
+  --color-ok: #0f8a5f;
+  --color-bad: #d02a2a;
+
+  --series-1: #2563eb;  /* 出口 */
+  --series-2: #0d9488;  /* 進口 */
+  --series-3: #d97706;  /* 貿易餘額 */
+  --series-4: #9333ea;
+  --series-5: #db2777;
+  --series-6: #475569;
+
+  --cds-text-secondary: #4b5563;
+  --cds-chart-grid: #eceff3;
+  --cds-chart-axis: #c7cdd6;
+  --cds-chart-reference: #9aa3af;
+  --cds-chart-muted: #c3c9d2;
+  --cds-chart-status-critical: #d02a2a;
+  --cds-surface-popover: #ffffff;
+  --cds-border: #dfe3e9;
+  --cds-shadow-popover: 0 8px 24px rgba(17, 24, 39, 0.12);
+
+  --cds-font-size-title: 30px;
+  --cds-font-size-heading: 19px;
+  --cds-font-size-body: 15px;
+  --cds-font-size-caption: 13px;
+  --cds-font-weight-medium: 600;
+
+  --cds-gap-xs: 4px;
+  --cds-gap-sm: 8px;
+  --cds-gap-md: 14px;
+  --cds-gap-lg: 20px;
+  --cds-gap-xl: 32px;
+  --cds-pad-sm: 6px;
+  --cds-pad-md: 10px;
+  --cds-pad-lg: 20px;
+  --cds-radius: 12px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f1115;
+    --color-panel: #181b21;
+    --color-fg: #eef1f5;
+    --color-fg-muted: #a3abb8;
+    --color-border-line: #2b3039;
+    --color-ok: #34c28a;
+    --color-bad: #ff6b6b;
+    --series-1: #5b8def;
+    --series-2: #2dc0b2;
+    --series-3: #f2a33a;
+    --series-4: #b47cf5;
+    --series-5: #f06aa6;
+    --series-6: #94a3b8;
+    --cds-text-secondary: #b4bcc8;
+    --cds-chart-grid: #252a32;
+    --cds-chart-axis: #3a414c;
+    --cds-chart-reference: #6b7480;
+    --cds-chart-muted: #4a515c;
+    --cds-chart-status-critical: #ff6b6b;
+    --cds-surface-popover: #20242b;
+    --cds-border: #343a44;
+    --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.45);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-anthropic-sans);
+  font-size: var(--cds-font-size-body);
+  line-height: 1.5;
+}
+.page { max-width: 1180px; margin: 0 auto; padding: 28px 20px 40px; }
+@media (max-width: 600px) { .page { padding: 18px 12px 28px; } }
+
+/* select styling (stands in for the dashboard's .dash-select) */
+.dash-select {
+  font: inherit;
+  font-size: 15px;
+  color: var(--color-fg);
+  background-color: var(--color-panel);
+  border: 1px solid var(--color-border-line);
+  border-radius: 8px;
+  padding: 6px 32px 6px 12px;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+.dash-select:disabled { opacity: 0.5; cursor: default; }
+.dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+
+/* loading placeholder (stands in for the dashboard's .dash-skeleton) */
+.dash-skeleton {
+  color: transparent !important;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--color-border-line) 0%, var(--color-bg) 50%, var(--color-border-line) 100%);
+  background-size: 200% 100%;
+}
+.dash-skeleton > * { visibility: hidden; }
+span.dash-skeleton { display: inline-block; min-width: 4em; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-skeleton { animation: dash-shimmer 1.4s ease-in-out infinite; }
+  @keyframes dash-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+}
+
+/* Dashboard layout and components */
+.tx { --tx-small: 13px; --tx-body: 15px; font-size: var(--tx-body); font-family: var(--font-anthropic-sans); color: var(--color-fg); display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tx h1 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.tx h2 { font-size: max(18px, var(--cds-font-size-heading)); font-weight: var(--cds-font-weight-medium); margin: 0; }
+.tx-lede { margin: 0; max-width: 62em; line-height: 1.7; }
+.tx-lede b { font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; }
+.tx-muted { color: var(--color-fg-muted); font-size: var(--tx-small); }
+.tx-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); min-width: 0; display: flex; flex-direction: column; gap: var(--cds-gap-md); }
+.tx-card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tx-card-h p { margin: 4px 0 0; }
+.tx-view { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tx-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); flex-wrap: wrap; }
+.tx-tabs button { font: inherit; font-size: var(--tx-body); background: none; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; padding: 8px 14px; color: var(--color-fg); cursor: pointer; }
+.tx-tabs button:hover { border-bottom-color: var(--color-border-line); }
+.tx-tabs button[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tx-tabs button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.tx-filters { display: flex; flex-wrap: wrap; gap: var(--cds-gap-lg); align-items: flex-end; }
+.tx-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.tx-field > span { color: var(--color-fg-muted); font-size: var(--tx-small); }
+.tx-field .dash-select { max-width: 100%; }
+.tx-controls { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.tx .is-good { color: var(--color-ok) !important; }
+.tx .is-bad { color: var(--color-bad) !important; }
+.tx-seg { display: inline-flex; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; flex-wrap: wrap; }
+.tx-seg button { font: inherit; font-size: var(--tx-body); background: transparent; color: var(--color-fg); border: 0; padding: 6px 14px; cursor: pointer; }
+.tx-seg button + button { border-left: 1px solid var(--color-border-line); }
+.tx-seg button:hover { background: var(--color-bg); }
+.tx-seg.tx-small button { font-size: var(--tx-small); padding: 4px 10px; }
+.tx-seg button[aria-pressed="true"], .tx-seg button[aria-pressed="true"]:hover { background: var(--color-fg); color: var(--color-panel); font-weight: var(--cds-font-weight-medium); }
+.tx-seg button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: -2px; }
+.tx-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--cds-gap-md); }
+.tx-kpi { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+.tx-kpi-h { font-size: var(--tx-body) !important; display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); color: var(--color-fg-muted); font-size: var(--tx-body); }
+.tx-kpi-h .tx-muted { font-size: var(--tx-small); }
+.tx-unit { font-size: var(--tx-body); font-weight: 400; color: var(--color-fg-muted); }
+.tx-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
+.tx-kpi-value { font-size: max(30px, var(--cds-font-size-title)); font-weight: var(--cds-font-weight-medium); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.tx-kpi-sub { font-size: var(--tx-small); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; display: flex; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tx-kpi-sub .tx-sep { width: 1px; height: 14px; background: var(--color-border-line); }
+.tx-chg.is-good::before { content: '▲ '; }
+.tx-chg.is-bad::before { content: '▼ '; }
+.tx-badge { font-size: var(--tx-small); padding: 2px 10px; border-radius: 999px; font-weight: var(--cds-font-weight-medium); }
+.tx-badge.bad { color: var(--color-bad); background: color-mix(in srgb, var(--color-bad) 12%, transparent); }
+.tx-badge.ok { color: var(--color-ok); background: color-mix(in srgb, var(--color-ok) 12%, transparent); }
+.tx-cum { display: flex; flex-direction: column; gap: 2px; font-variant-numeric: tabular-nums; }
+.tx-cum-exp { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.tx-cum-imp { font-size: var(--tx-body); font-weight: var(--cds-font-weight-medium); }
+.tx-sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+.tx-swl { display: inline-block; width: 14px; height: 2px; border-radius: 1px; }
+.tx-legend { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--tx-small); color: var(--color-fg-muted); }
+.tx-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.tx-chart { position: relative; min-height: 300px; width: 100%; }
+.tx-brush { position: relative; min-height: 76px; width: 100%; touch-action: none; }
+.tx-rank { position: relative; min-height: 300px; width: 100%; }
+.tx-svg { display: block; overflow: visible; }
+.tx-svg text { font-size: var(--tx-small); fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+.tx-svg .tx-gridl line { stroke: var(--cds-chart-grid); }
+.tx-svg .tx-zero { stroke: var(--cds-chart-axis); }
+.tx-svg .tx-strong { fill: var(--color-fg); }
+.tx-svg .tx-hover { fill: var(--color-fg); opacity: 0.06; pointer-events: none; }
+.tx-svg .selection { fill: var(--color-fg); fill-opacity: 0.08; stroke: var(--color-fg-muted); stroke-width: 1; }
+.tx-svg .tx-handle { fill: var(--color-panel); stroke: var(--color-fg-muted); stroke-width: 1; pointer-events: none; }
+.tx-tip { position: absolute; z-index: 5; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm) var(--cds-pad-md); font-size: var(--tx-small); min-width: 170px; font-variant-numeric: tabular-nums; }
+.tx-tip-h { font-weight: var(--cds-font-weight-medium); margin-bottom: 4px; color: var(--color-fg); }
+.tx-tip-r { display: flex; align-items: center; gap: 6px; color: var(--cds-text-secondary); }
+.tx-tip-r i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; flex: none; }
+.tx-tip-r b { margin-left: auto; padding-left: var(--cds-gap-md); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tx-msg { color: var(--color-fg-muted); font-size: var(--tx-small); margin: 0; padding: var(--cds-pad-lg) 0; }
+.tx-brushbar { display: flex; justify-content: space-between; align-items: center; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tx [hidden] { display: none !important; }
+.tx-tablewrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.tx-table { width: 100%; border-collapse: collapse; font-size: var(--tx-body); font-variant-numeric: tabular-nums; }
+.tx-table th { position: sticky; top: 0; background: var(--color-bg); text-align: right; font-weight: var(--cds-font-weight-medium); color: var(--color-fg-muted); padding: 10px 16px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.tx-table td { text-align: right; padding: 10px 16px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+.tx-table th:first-child, .tx-table td:first-child { text-align: left; }
+.tx-table td:first-child { font-weight: var(--cds-font-weight-medium); }
+.tx-hint { margin: 0; }
+.tx-rkwrap { overflow-x: auto; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); }
+.tx-rk th:nth-child(-n+2), .tx-rk td:nth-child(-n+2) { text-align: left; }
+.tx-rk th:nth-child(4), .tx-rk td:nth-child(4) { text-align: left; width: 40%; }
+.tx-rk td:first-child { color: var(--color-fg-muted); font-weight: 400; }
+.tx-rk td:nth-child(2) { font-weight: var(--cds-font-weight-medium); }
+.tx-rk tr.tx-oth td { color: var(--color-fg-muted); }
+.tx-share { display: flex; align-items: center; gap: var(--cds-gap-md); }
+.tx-share-bar { flex: 1 1 auto; min-width: 60px; height: 8px; border-radius: 999px; background: var(--color-bg); overflow: hidden; }
+.tx-share-bar i { display: block; height: 100%; border-radius: 999px; }
+.tx-share-pct { flex: none; min-width: 3.5em; text-align: right; }
+.tx-legend2 { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--cds-gap-xs) var(--cds-gap-md); font-size: var(--tx-small); color: var(--color-fg-muted); margin-top: var(--cds-gap-sm); }
+.tx-legend2 button { font: inherit; font-size: var(--tx-small); background: none; border: 1px solid transparent; border-radius: 999px; padding: 3px 10px; color: var(--color-fg); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tx-legend2 button:hover { border-color: var(--color-border-line); }
+.tx-legend2 button[aria-pressed="false"] { color: var(--color-fg-muted); text-decoration: line-through; }
+.tx-legend2 button[aria-pressed="false"] .tx-sw { opacity: 0.25; }
+.tx-legend2 button:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.tx-filters .tx-field:last-child { flex: 1 1 320px; }
+.tx-chips { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+.tx-chip { font: inherit; font-size: var(--tx-small); background: transparent; color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 5px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tx-chip .tx-box { width: 12px; height: 12px; border-radius: 3px; border: 1.5px solid var(--color-border-line); flex: none; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; line-height: 1; }
+.tx-chip:hover { border-color: var(--color-fg-muted); }
+.tx-chip[aria-pressed="true"] { color: var(--color-panel); background: var(--color-fg); border-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tx-chip[aria-pressed="true"] .tx-box { background: var(--color-panel); border-color: var(--color-panel); color: var(--color-fg); }
+.tx-chip[aria-pressed="true"] .tx-code { color: var(--color-panel); opacity: 0.8; }
+.tx-chip[aria-pressed="true"] .tx-box::after { content: '✓'; }
+.tx-chip:focus-visible, .tx-more:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 1px; }
+.tx-chip .tx-code { color: var(--color-fg-muted); font-weight: 400; }
+.tx-more { font: inherit; font-size: var(--tx-small); background: none; border: 0; color: var(--color-fg); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.tx-table td.tx-morecell { text-align: center; }
+.tx-foot { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); font-size: var(--tx-small); color: var(--color-fg-muted); line-height: 1.7; }
+.tx-foot p { margin: 0; }
+.tx-foot strong { color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+@media (max-width: 560px) {
+  .tx-table th, .tx-table td { padding: 8px 8px; }
+  .tx-table { font-size: 14px; }
+  .tx-kpi-value { font-size: 26px; }
+  .tx-rk th:nth-child(4), .tx-rk td:nth-child(4) { width: auto; }
+  .tx-share { gap: 6px; }
+  .tx-share-bar { min-width: 28px; }
+}
+@media print { .tx-seg, .dash-select, .tx-brush, .tx-brushbar, .tx-tabs { display: none; } .tx-view[hidden] { display: flex !important; } .tx-tablewrap { max-height: none; } #ranking { break-before: page; } }
+
+.tx-error { border: 1px solid var(--color-bad); background: color-mix(in srgb, var(--color-bad) 8%, var(--color-panel)); color: var(--color-fg); border-radius: var(--cds-radius); padding: var(--cds-pad-md) var(--cds-pad-lg); line-height: 1.7; }
+.tx-error strong { color: var(--color-bad); }
+.tx-error p { margin: 0; }
+
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="tx" lang="zh-TW">
+      <header id="head">
+        <h1 id="title">台灣PCB與銅箔基板進出口資料</h1>
+      </header>
+
+      <div class="tx-error" data-runtime="error" role="alert" hidden>
+        <p><strong>無法讀取 Google 試算表。</strong>請到試算表右上角「共用」，把「一般存取權」設為「知道連結的任何人」＋「檢視者」，然後重新整理本頁。</p>
+      </div>
+
+      <div class="tx-tabs" role="tablist" aria-label="檢視">
+        <button type="button" role="tab" id="tab-trend" data-tab="trend" aria-selected="true" aria-controls="trend">月度進出口趨勢</button>
+        <button type="button" role="tab" id="tab-ranking" data-tab="ranking" aria-selected="false" aria-controls="ranking">PCB年度進出口國排行</button>
+      </div>
+
+      <section class="tx-card" id="filters">
+        <div class="tx-filters">
+          <div class="tx-field"><span>產品類別</span>
+            <div class="tx-seg" role="group" aria-label="產品類別"><button type="button" data-cat="PCB" aria-pressed="true">PCB 電路板</button><button type="button" data-cat="CCL" aria-pressed="false">CCL 銅箔基板</button></div>
+          </div>
+          <div class="tx-field" id="hs-field"><span>產品 / HS Code（可複選）</span>
+            <div class="tx-chips" role="group" aria-label="產品 / HS Code" data-draw="hschips" data-source="products"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="tx-view" id="trend" role="tabpanel" aria-labelledby="tab-trend">
+        <div class="tx-kpis" id="kpis">
+          <div class="tx-kpi" id="kpi-exp" data-embeddable>
+            <div class="tx-kpi-h"><span>最新單月出口 <span class="tx-muted">(<span data-draw="lv" data-source="latest" data-field="月份" data-row="0">—</span>)</span></span><i class="tx-dot" data-ci="0"></i></div>
+            <div class="tx-kpi-value"><span class="dash-skeleton" data-draw="lv" data-source="latest" data-field="出口" data-row="0">—</span> <span class="tx-unit">千美元</span></div>
+            <div class="tx-kpi-sub"><span>YoY <span class="tx-chg" data-draw="lv" data-source="latest" data-field="出口年增率" data-row="0">—</span></span><i class="tx-sep"></i><span>MoM <span class="tx-chg" data-draw="lv" data-source="latest" data-field="出口月增率" data-row="0">—</span></span></div>
+          </div>
+          <div class="tx-kpi" id="kpi-imp" data-embeddable>
+            <div class="tx-kpi-h"><span>最新單月進口 <span class="tx-muted">(<span data-draw="lv" data-source="latest" data-field="月份" data-row="0">—</span>)</span></span><i class="tx-dot" data-ci="1"></i></div>
+            <div class="tx-kpi-value"><span class="dash-skeleton" data-draw="lv" data-source="latest" data-field="進口" data-row="0">—</span> <span class="tx-unit">千美元</span></div>
+            <div class="tx-kpi-sub"><span>YoY <span class="tx-chg" data-draw="lv" data-source="latest" data-field="進口年增率" data-row="0">—</span></span><i class="tx-sep"></i><span>MoM <span class="tx-chg" data-draw="lv" data-source="latest" data-field="進口月增率" data-row="0">—</span></span></div>
+          </div>
+          <div class="tx-kpi" id="kpi-bal" data-embeddable>
+            <div class="tx-kpi-h"><span>最新單月貿易餘額</span></div>
+            <div class="tx-kpi-value"><span class="dash-skeleton" data-draw="lv" data-source="latest" data-field="貿易餘額" data-row="0">—</span> <span class="tx-unit">千美元</span></div>
+            <div class="tx-kpi-sub">出口減進口淨額</div>
+          </div>
+        </div>
+
+        <div class="tx-card" id="chart-card" data-embeddable>
+          <div class="tx-card-h">
+            <div><h2 data-draw="scope" data-source="products">—</h2><p class="tx-muted"><span data-draw="rangelabel" data-source="period">—</span>・單位：千美元</p></div>
+            <div class="tx-seg tx-small" role="group" aria-label="時間單位"><button type="button" data-gran="月" aria-pressed="true">每月</button><button type="button" data-gran="年" aria-pressed="false">每年</button></div>
+          </div>
+          <div class="tx-legend"><span><i class="tx-sw" data-ci="0"></i>出口</span><span><i class="tx-sw" data-ci="1"></i>進口</span><span><i class="tx-swl" data-ci="2"></i>貿易餘額（出口 − 進口）</span></div>
+          <div class="tx-chart dash-skeleton" id="bars" data-draw="bars" data-source="series period"></div>
+          <div class="tx-brushbar">
+            <span class="tx-muted">拖曳下方時間條選擇區間，拉動兩端可調整長度</span>
+            <div class="tx-seg tx-small" role="group" aria-label="快速區間"><button type="button" data-preset="12">近 1 年</button><button type="button" data-preset="36">近 3 年</button><button type="button" data-preset="60">近 5 年</button><button type="button" data-preset="120">近 10 年</button><button type="button" data-preset="all">全部</button></div>
+          </div>
+          <div class="tx-brush dash-skeleton" id="brush" data-draw="brush" data-source="series period"></div>
+        </div>
+
+        <div class="tx-card" id="detail" data-embeddable>
+          <div class="tx-card-h"><div><h2>月度明細</h2><p class="tx-muted"><span data-draw="rangelabel" data-source="period">—</span>・新到舊排列・單位：千美元</p></div></div>
+          <div class="tx-tablewrap">
+            <table class="tx-table" data-source="series" data-row-key="月份">
+              <thead><tr><th data-field="月份">月份</th><th data-field="出口">出口金額</th><th data-field="出口年增率">出口 YoY</th><th data-field="進口">進口金額</th><th data-field="進口年增率">進口 YoY</th><th data-field="貿易餘額">貿易餘額</th></tr></thead>
+              <tbody data-draw="detailtable"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="tx-view" id="ranking" role="tabpanel" aria-labelledby="tab-ranking" hidden>
+        <div class="tx-card" id="countries" data-embeddable>
+          <div class="tx-card-h">
+            <h2>PCB 電路板・年度進出口國排行</h2>
+            <div class="tx-controls">
+              <div class="tx-seg tx-small" role="group" aria-label="方向"><button type="button" data-rkflow="出口" aria-pressed="true">出口目的地</button><button type="button" data-rkflow="進口" aria-pressed="false">進口來源</button></div>
+              <select class="dash-select" data-draw="rkyear" aria-label="年份" data-source="ranking"></select>
+            </div>
+          </div>
+          <div class="tx-rkwrap">
+            <table class="tx-table tx-rk" data-source="ranking" data-row-key="年,品類,方向,代碼">
+              <thead><tr><th data-field="排名">排名</th><th data-field="國家">國家</th><th data-field="金額">金額</th><th data-field="占比">全球占比</th></tr></thead>
+              <tbody data-draw="rktable"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="tx-card" id="share-trend" data-embeddable>
+          <h2 data-draw="rktitle" data-source="ranking">—</h2>
+          <div class="tx-chart dash-skeleton" data-draw="rktrend" data-source="ranking"></div>
+        </div>
+      </section>
+
+      <footer class="tx-foot" id="notes">
+        <p><strong>資料來源：</strong>經濟部國際貿易署</p>
+        <p>註：本頁數據僅供參考。政府統計數字可能不定期修正，實際數據請以經濟部國際貿易署公布之官方資料為準。</p>
+        <p>資料讀取：<span data-runtime="origin">載入中…</span></p>
+      </footer>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script>
+window.APP_CONFIG = {
+  // Google 試算表 ID。試算表需開放「知道連結的任何人都可以檢視」。
+  sheetId: '1A_FLUaxiNe9Dkh0VwP61D7ikbtJdkuSHv5Gn6bHaPHA',
+  sheets: {
+    monthly: 'fact_trade_monthly',
+    products: 'dim_products',
+    countries: 'fact_trade_country_yearly',
+  },
+  defaultParams: {cat: 'PCB', hs: [], from: '', to: ''},
+};
+  </script>
+  <script>
+/*
+ * dash-runtime.js
+ * A small runtime that provides the `dash` API used by dashboard.js:
+ *   data / calc / loader / draw / onData / params / setParams / setLink / colors
+ * It loads the three tables live from the Google Sheet,
+ * runs the calculations on demand, and redraws every [data-draw] element when
+ * data, filters, tabs or the window size change.
+ */
+(function () {
+  'use strict';
+
+  const CFG = window.APP_CONFIG || {};
+  const PARAM_KEY = 'pcb-ccl-dashboard-params-v1';
+
+  const sources = {};     // id -> {status, data, message}
+  const loaders = {};     // id -> {fn}
+  const calcs = {};       // id -> {inputs, fn}
+  const draws = {};       // name -> fn
+  const onDataFns = [];
+  const cache = {};       // calc id -> {gen, result}
+  let gen = 0;
+  let started = false;
+  let frame = 0;
+
+  const defaults = Object.assign({cat: 'PCB', hs: [], from: '', to: ''}, CFG.defaultParams || {});
+  let params = Object.assign({}, defaults);
+  try {
+    const saved = JSON.parse(localStorage.getItem(PARAM_KEY) || 'null');
+    if (saved && typeof saved === 'object') params = Object.assign(params, saved);
+  } catch (e) { /* storage unavailable */ }
+
+  // ---------- CSV ----------
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], field = '', i = 0, q = false;
+    if (text.charCodeAt(0) === 0xfeff) i = 1;
+    for (; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+        else field += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(field); field = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter((r) => r.some((c) => c !== ''));
+  }
+
+  // Google's CSV export can format numbers/dates differently from the API.
+  // Bring the key columns back to the shapes the loaders expect.
+  function normalize(rows) {
+    if (!rows.length) return rows;
+    const head = rows[0].map((h) => String(h).trim());
+    const col = (n) => head.indexOf(n);
+    const iHs = col('hs_code'), iP = col('period'), iY = col('year'), iT = col('is_total');
+    for (let k = 1; k < rows.length; k++) {
+      const r = rows[k];
+      if (iHs >= 0 && r[iHs] != null) {
+        let s = String(r[iHs]).trim();
+        if (/e\+?\d+$/i.test(s)) s = Number(s.replace(/,/g, '')).toFixed(0);
+        r[iHs] = s.replace(/[^0-9]/g, '');
+      }
+      if (iP >= 0 && r[iP] != null) {
+        const m = String(r[iP]).trim().match(/^(\d{4})[-\/.](\d{1,2})/);
+        if (m) r[iP] = m[1] + '-' + m[2].padStart(2, '0');
+      }
+      if (iY >= 0 && r[iY] != null) r[iY] = String(r[iY]).replace(/[^0-9]/g, '');
+      if (iT >= 0 && r[iT] != null) r[iT] = String(r[iT]).trim().toUpperCase();
+    }
+    return rows;
+  }
+
+  // Keep only the columns a loader expects, in that order (header row included).
+  function project(rows, cols) {
+    const head = rows[0].map((h) => String(h).trim());
+    const idx = cols.map((c) => head.indexOf(c));
+    if (idx.some((i) => i < 0)) throw new Error('缺少欄位：' + cols.filter((c, k) => idx[k] < 0).join('、'));
+    return rows.map((r, k) => (k === 0 ? cols.slice() : idx.map((i) => r[i])));
+  }
+
+  async function fetchText(url) {
+    const res = await fetch(url, {cache: 'no-store'});
+    if (!res.ok) throw new Error(res.status + ' ' + res.statusText);
+    const t = await res.text();
+    if (/^\s*<(!doctype|html)/i.test(t)) throw new Error('回傳的不是 CSV（試算表可能未開放檢視）');
+    return t;
+  }
+
+  async function readTable(key) {
+    const sheet = CFG.sheets[key];
+    const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(CFG.sheetId) +
+      '/gviz/tq?tqx=out:csv&headers=1&sheet=' + encodeURIComponent(sheet);
+    let rows;
+    try {
+      rows = normalize(parseCSV(await fetchText(url)));
+    } catch (e) {
+      throw new Error('無法讀取工作表「' + sheet + '」：' + (e.message || e));
+    }
+    if (rows.length < 2) throw new Error('工作表「' + sheet + '」沒有資料');
+    return {rows, from: 'live'};
+  }
+
+  async function loadAll() {
+    const jobs = [
+      ['monthly', async (rows) => {
+        const values = project(rows, ['period', 'year', 'month', 'flow', 'hs_code', 'amount_usd']);
+        setSource('monthly_a', values);
+        setSource('monthly_b', []);
+      }],
+      ['products', async (rows) => setSource('products', rows)],
+      ['countries', async (rows) => setSource('countries', rows)],
+    ];
+    const origins = [];
+    await Promise.all(jobs.map(async ([key, apply]) => {
+      try {
+        const {rows, from} = await readTable(key);
+        origins.push(from);
+        await apply(rows);
+      } catch (e) {
+        console.error('[dashboard] could not load', key, e);
+        const ids = key === 'monthly' ? ['monthly_a', 'monthly_b'] : [key];
+        ids.forEach((id) => { sources[id] = {status: 'error', data: [], message: String(e.message || e)}; });
+      }
+      gen++; schedule();
+    }));
+    const failed = Object.keys(sources).some((id) => sources[id].status === 'error');
+    document.querySelectorAll('[data-runtime="origin"]').forEach((el) => {
+      el.textContent = failed ? '讀取失敗' : 'Google 試算表（即時，' + new Date().toLocaleString('zh-TW', {hour12: false}) + '）';
+    });
+    document.querySelectorAll('[data-runtime="error"]').forEach((el) => { el.hidden = !failed; });
+  }
+
+  function setSource(id, values) {
+    const ld = loaders[id];
+    try {
+      let out = ld ? ld.fn({answer: {values}, items: [{values}], args: {}}) : values;
+      if (Array.isArray(out)) out = {rows: out};
+      const rows = out.rows || out.data || [];
+      sources[id] = {status: 'ok', data: rows, columns: out.columns};
+    } catch (e) {
+      console.error('[dashboard] loader failed for', id, e);
+      sources[id] = {status: 'error', data: [], message: String(e.message || e)};
+    }
+  }
+
+  // ---------- data & calcs ----------
+  function data(id) {
+    if (calcs[id]) return calcResult(id);
+    return sources[id] || {status: 'loading', data: []};
+  }
+
+  function calcResult(id) {
+    const c = cache[id];
+    if (c && c.gen === gen) return c.result;
+    const ins = calcs[id].inputs.map((i) => data(i));
+    let result;
+    const bad = ins.find((d) => d.status !== 'ok');
+    if (bad) result = {status: bad.status === 'error' ? 'error' : 'loading', data: null, message: bad.message};
+    else {
+      try { result = {status: 'ok', data: calcs[id].fn(...ins.map((d) => d.data))}; }
+      catch (e) { console.error('[dashboard] calc failed:', id, e); result = {status: 'error', data: null, message: String(e.message || e)}; }
+    }
+    cache[id] = {gen, result};
+    return result;
+  }
+
+  // ---------- drawing ----------
+  function visible(el) { return !el.closest('[hidden]'); }
+
+  function runAll() {
+    frame = 0;
+    onDataFns.forEach((fn) => { try { fn(); } catch (e) { console.error(e); } });
+    document.querySelectorAll('[data-draw]').forEach((el) => runOne(el));
+  }
+
+  function runOne(el) {
+    const fn = draws[el.getAttribute('data-draw')];
+    if (!fn || !visible(el)) return;
+    try { fn(el); } catch (e) { console.error('[dashboard] draw failed:', el.getAttribute('data-draw'), e); }
+  }
+
+  function schedule() {
+    if (!started || frame) return;
+    frame = requestAnimationFrame(runAll);
+  }
+
+  let resizeTimer = 0;
+  let lastWidth = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (Math.abs(window.innerWidth - lastWidth) < 2) return;
+      lastWidth = window.innerWidth;
+      schedule();
+    }, 150);
+  });
+
+  // ---------- public API ----------
+  window.dash = {
+    colors: ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)', 'var(--series-5)', 'var(--series-6)'],
+    loader(id, o) { loaders[id] = o; },
+    calc(id, o) { calcs[id] = o; },
+    data,
+    params() { return params; },
+    setParams(o) {
+      params = Object.assign({}, params, o);
+      try { localStorage.setItem(PARAM_KEY, JSON.stringify(params)); } catch (e) { /* ignore */ }
+      gen++; schedule();
+    },
+    resetParams() { this.setParams(Object.assign({}, defaults)); },
+    draw(name, fn) {
+      if (typeof fn === 'function') { draws[name] = fn; return; }
+      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => runOne(el));
+    },
+    onData(fn) { onDataFns.push(fn); try { fn(); } catch (e) { console.error(e); } },
+    setLink(name) {
+      try { history.replaceState(null, '', '#' + name); } catch (e) { /* ignore */ }
+      schedule();
+    },
+    refresh() { loadAll(); },
+    start() {
+      started = true;
+      lastWidth = window.innerWidth;
+      schedule();
+      loadAll();
+    },
+  };
+})();
+
+  </script>
+  <script>
+/*
+ * dashboard.js
+ * Helpers, loaders, calculations and drawings of the dashboard.
+ * Runs on top of dash-runtime.js (window.dash) and d3 v7.
+ */
+window.TX = (function () {
+  const nf = new Intl.NumberFormat('en-US', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const nf0 = new Intl.NumberFormat('en-US', {maximumFractionDigits: 0});
+  const T = {gran: '月', rkFlow: '出口', rkYear: null, showAll: false, rkHide: new Set()};
+  T.nf = nf;
+  T.num = (v) => (v == null || !isFinite(v)) ? '—' : nf.format(v);
+  T.axisNum = (v) => nf0.format(v);
+  // Display names that differ from the sheet's name_zh
+  T.NAMES = {'85340000205': '軟質印刷電路'};
+  T.pname = (r) => T.NAMES[r.hs_code] || r.name_zh;
+  T.usdM = (v) => (v == null || !isFinite(v)) ? '—' : (v < 0 ? '-' : '') + '$' + nf.format(Math.abs(v) / 1e6) + ' M';
+  // amounts in the monthly view are already in thousands of US$
+  T.usd = (v) => (v == null || !isFinite(v)) ? '—' : nf0.format(Math.round(v));
+  T.pct = (v) => { if (v == null || !isFinite(v)) return '—'; if (Math.abs(v) < 0.05) v = 0; return (v > 0 ? '+' : '') + nf.format(v) + '%'; };
+  T.month = (s) => s ? s.slice(0, 4) + ' 年 ' + Number(s.slice(5, 7)) + ' 月' : '—';
+  T.ytd = (s) => { if (!s) return '—'; const m = Number(s.slice(5, 7)); return s.slice(0, 4) + ' 年 ' + (m === 1 ? '1 月' : '1–' + m + ' 月'); };
+  T.date = (s) => new Date(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, 1));
+  T.ready = (el, d) => {
+    if (d.status === 'loading') return false;
+    el.classList.remove('dash-skeleton');
+    if (d.status === 'ok' && Array.isArray(d.data) && d.data.length) return true;
+    const p = document.createElement('p'); p.className = 'tx-msg';
+    p.textContent = (d.status === 'error' || d.status === 'missing') ? '這張圖的資料沒有載入成功。' : (d.status === 'ok' ? '目前沒有資料。' : '—');
+    el.replaceChildren(p);
+    return false;
+  };
+  T.measure = (svg, texts, cls) => {
+    const g = svg.append('g'); let m = 0;
+    texts.forEach((t) => { const n = g.append('text').attr('class', cls || null).text(t).node(); m = Math.max(m, n.getComputedTextLength ? n.getComputedTextLength() : 0); });
+    g.remove(); return m;
+  };
+  T.tip = (el, x, y, title, lines) => {
+    let tip = el.querySelector(':scope > .tx-tip');
+    if (!tip) { tip = document.createElement('div'); tip.className = 'tx-tip'; el.appendChild(tip); }
+    if (title == null) { tip.hidden = true; return; }
+    const kids = [];
+    const h = document.createElement('div'); h.className = 'tx-tip-h'; h.textContent = title; kids.push(h);
+    for (const l of lines) {
+      const r = document.createElement('div'); r.className = 'tx-tip-r';
+      if (l.color) { const s = document.createElement('i'); s.style.background = l.color; r.appendChild(s); }
+      const a = document.createElement('span'); a.textContent = l.name;
+      const b = document.createElement('b'); b.textContent = l.value;
+      r.append(a, b); kids.push(r);
+    }
+    tip.replaceChildren(...kids); tip.hidden = false;
+    const W = el.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
+    let left = x + 14; if (left + tw > W) left = x - tw - 14; if (left < 0) left = Math.max(0, W - tw);
+    let top = y - th / 2; top = Math.max(0, Math.min(top, el.clientHeight - th));
+    tip.style.left = left + 'px'; tip.style.top = top + 'px';
+  };
+  T.svg = (el, H, label) => {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth);
+    const svg = d3.select(el).append('svg').attr('class', 'tx-svg').attr('width', W).attr('height', H).attr('role', 'img').attr('aria-label', label);
+    return {svg, W};
+  };
+  return T;
+})();
+
+// ---------- Loaders: sheet cells -> rows ----------
+const monthlyLoader = ({answer}) => {
+  let body = answer;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { throw new Error(body.slice(0, 300)); } }
+  if (body && body.content && body.content.values) body = body.content;
+  const v = body && Array.isArray(body.values) ? body.values.slice() : null;
+  if (!v) throw new Error('Google Sheets 沒有回傳儲存格內容');
+  // Range is columns B:G of fact_trade_monthly: period, year, month, flow, hs_code, amount_usd
+  let head = ['period', 'year', 'month', 'flow', 'hs_code', 'amount_usd'];
+  if (v.length && v[0][0] === 'period') head = v.shift();
+  const ip = head.indexOf('period'), iF = head.indexOf('flow'), ih = head.indexOf('hs_code'), ia = head.indexOf('amount_usd');
+  if ([ip, iF, ih, ia].some((i) => i < 0)) throw new Error('fact_trade_monthly 的欄位名稱和預期不同');
+  const rows = [];
+  for (const r of v) {
+    const p = String(r[ip] || '').trim();
+    if (!/^\d{4}-\d{2}$/.test(p)) continue;
+    const n = Number(String(r[ia] == null ? '' : r[ia]).replace(/,/g, '').trim());
+    rows.push({period: p, flow: String(r[iF] || '').trim(), hs_code: String(r[ih] || '').trim(), amount_usd: Number.isFinite(n) && String(r[ia]).trim() !== '' ? n : null});
+  }
+  return {columns: ['period', 'flow', 'hs_code', 'amount_usd'], rows};
+};
+const tableLoader = ({answer}) => {
+  let body = answer;
+  if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { throw new Error(body.slice(0, 300)); } }
+  if (body && body.content && body.content.values) body = body.content;
+  const v = body && Array.isArray(body.values) ? body.values : null;
+  if (!v || !v.length) throw new Error('Google Sheets 沒有回傳儲存格內容');
+  const head = v[0].map((h) => String(h).trim());
+  const rows = v.slice(1).filter((r) => r.some((c) => String(c).trim() !== '')).map((r) => {
+    const o = {};
+    head.forEach((h, j) => {
+      const c = r[j] == null ? '' : String(r[j]).trim();
+      if (h === 'amount_usd') { const n = Number(c.replace(/,/g, '')); o[h] = c !== '' && Number.isFinite(n) ? n : null; }
+      else if (h === 'is_total') o[h] = c.toUpperCase() === 'TRUE';
+      else o[h] = c;
+    });
+    return o;
+  });
+  return {columns: head, rows};
+};
+dash.loader('monthly_a', {description: '把 fact_trade_monthly 的儲存格轉成列：期間、方向、稅則號別、金額（美元，數字）。', fn: monthlyLoader});
+dash.loader('monthly_b', {description: '把 fact_trade_monthly 的儲存格轉成列：期間、方向、稅則號別、金額（美元，數字）。', fn: monthlyLoader});
+dash.loader('products', {description: '以第一列為欄名，把 dim_products 轉成列。', fn: tableLoader});
+dash.loader('countries', {description: '以第一列為欄名，把 fact_trade_country_yearly 轉成列；金額轉為數字，is_total 轉為真假值。', fn: tableLoader});
+
+// ---------- Calculations ----------
+dash.calc('ranking', {
+  inputs: ['countries'],
+  title: '每年國家排行',
+  description: '每年、每個類別與方向的各國金額（美元）、占全球比重、排名（不含「其他」）、去年排名與年增率。',
+  fn: (countries) => {
+    const flowName = {EXP: '出口', IMP: '進口'};
+    const groups = new Map();
+    for (const r of countries) {
+      if (r.amount_usd == null || !flowName[r.flow]) continue;
+      const k = r.category + '|' + r.flow + '|' + r.year;
+      const g = groups.get(k) || {cat: r.category, flow: r.flow, year: r.year, world: null, list: []};
+      if (r.is_total) g.world = r.amount_usd; else g.list.push(r);
+      groups.set(k, g);
+    }
+    const rankOf = new Map();
+    for (const g of groups.values()) {
+      g.list.filter((r) => r.country_iso2 !== 'OTH').sort((a, b) => b.amount_usd - a.amount_usd)
+        .forEach((r, i) => rankOf.set(g.cat + '|' + g.flow + '|' + g.year + '|' + r.country_iso2, {rank: i + 1, amount: r.amount_usd}));
+    }
+    const out = [];
+    for (const g of groups.values()) {
+      const base = {年: g.year, 品類: g.cat, 方向: flowName[g.flow]};
+      if (g.world != null) out.push({...base, 國家: '全球', 代碼: 'WORLD', 金額: g.world, 占比: 100, 排名: null, 去年排名: null, 年增率: null});
+      for (const r of g.list) {
+        const key = (yr) => g.cat + '|' + g.flow + '|' + yr + '|' + r.country_iso2;
+        const now = rankOf.get(key(g.year)), prev = rankOf.get(key(String(Number(g.year) - 1)));
+        const prevAmt = prev ? prev.amount : (countries.find((c) => c.category === g.cat && c.flow === g.flow && c.year === String(Number(g.year) - 1) && c.country_iso2 === r.country_iso2) || {}).amount_usd;
+        out.push({...base, 國家: r.country_zh, 代碼: r.country_iso2, 金額: r.amount_usd,
+          占比: g.world > 0 ? Math.round(r.amount_usd / g.world * 1000) / 10 : null,
+          排名: now ? now.rank : null, 去年排名: prev ? prev.rank : null,
+          年增率: prevAmt > 0 ? Math.round((r.amount_usd / prevAmt - 1) * 1000) / 10 : null});
+      }
+    }
+    return out.sort((a, b) => (a.年 === b.年 ? 0 : a.年 < b.年 ? 1 : -1));
+  },
+});
+
+
+// ---------- Calculations (follow the filters: cat, hs, from, to) ----------
+dash.calc('series', {
+  inputs: ['monthly_a', 'monthly_b', 'products'],
+  title: '所選產品每月進出口',
+  description: '依上方篩選的產品類別與所選產品（HS Code，可複選；未選為全部）加總：每月出口、進口、貿易餘額（出口 − 進口），單位千美元（四捨五入）；YoY 對去年同月、MoM 對上個月（%）。',
+  fn: (monthlyA, monthlyB, products) => {
+    const {cat, hs} = dash.params();
+    const c = cat || 'PCB';
+    const items = products.filter((p) => p.category === c);
+    const picked = (Array.isArray(hs) ? hs : (hs ? [hs] : [])).filter((h) => items.some((p) => p.hs_code === h));
+    const codes = new Set(items.filter((p) => !picked.length || picked.includes(p.hs_code)).map((p) => p.hs_code));
+    const acc = new Map();
+    for (const r of [...monthlyA, ...monthlyB]) {
+      if (!codes.has(r.hs_code) || r.amount_usd == null) continue;
+      const a = acc.get(r.period) || {EXP: 0, IMP: 0};
+      if (a[r.flow] != null) a[r.flow] += r.amount_usd;
+      acc.set(r.period, a);
+    }
+    const shift = (s, k) => { let y = +s.slice(0, 4), m = +s.slice(5) + k; while (m < 1) { m += 12; y -= 1; } while (m > 12) { m -= 12; y += 1; } return y + '-' + String(m).padStart(2, '0'); };
+    const g = (x, y) => (y > 0 ? Math.round((x / y - 1) * 1000) / 10 : null);
+    return [...acc.keys()].sort().map((m) => {
+      const a = acc.get(m), py = acc.get(shift(m, -12)), pm = acc.get(shift(m, -1));
+      const k = (v) => Math.round(v / 1e3);
+      return {月份: m, 出口: k(a.EXP), 出口年增率: py ? g(a.EXP, py.EXP) : null, 出口月增率: pm ? g(a.EXP, pm.EXP) : null,
+        進口: k(a.IMP), 進口年增率: py ? g(a.IMP, py.IMP) : null, 進口月增率: pm ? g(a.IMP, pm.IMP) : null, 貿易餘額: k(a.EXP - a.IMP)};
+    });
+  },
+});
+
+dash.calc('latest', {
+  inputs: ['series'],
+  title: '最新單月',
+  description: '所選產品資料中最新一個月的出口、進口、貿易餘額與 YoY、MoM。',
+  fn: (series) => (series && series.length ? [series[series.length - 1]] : []),
+});
+
+dash.calc('period', {
+  inputs: ['series'],
+  title: '選定區間累計',
+  description: '所選產品在時間條選定區間內的出口、進口與貿易餘額合計（千美元）。未選區間時為最近 24 個月。',
+  fn: (series) => {
+    const {from, to} = dash.params();
+    if (!series || !series.length) return [];
+    const months = series.map((r) => r.月份);
+    const end = to && to >= months[0] && to <= months[months.length - 1] ? to : months[months.length - 1];
+    let start = from && from >= months[0] && from <= end ? from : months[Math.max(0, months.indexOf(end) - 23)];
+    if (start > end) start = end;
+    const rows = series.filter((r) => r.月份 >= start && r.月份 <= end);
+    const exp = rows.reduce((s, r) => s + r.出口, 0), imp = rows.reduce((s, r) => s + r.進口, 0);
+    return [{起: start, 迄: end, 月數: rows.length, 出口: exp, 進口: imp, 貿易餘額: exp - imp}];
+  },
+});
+
+// ---------- Controls ----------
+const showTab = (name) => {
+  document.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === name)));
+  document.querySelectorAll('.tx-view').forEach((s) => { s.hidden = s.id !== name; });
+  document.querySelectorAll('#filters').forEach((f) => { f.hidden = name === 'ranking'; });
+};
+document.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { showTab(b.dataset.tab); dash.setLink(b.dataset.tab); }));
+if (location.hash === '#ranking') showTab('ranking');
+const syncControls = () => {
+  const cat = dash.params().cat || 'PCB';
+  document.querySelectorAll('button[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+};
+dash.onData(syncControls);
+document.querySelectorAll('button[data-cat]').forEach((b) => b.addEventListener('click', () => dash.setParams({cat: b.dataset.cat, hs: []})));
+document.querySelectorAll('button[data-gran]').forEach((b) => b.addEventListener('click', () => {
+  TX.gran = b.dataset.gran;
+  document.querySelectorAll('button[data-gran]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  dash.draw('bars');
+}));
+document.querySelectorAll('button[data-preset]').forEach((b) => b.addEventListener('click', () => {
+  const d = dash.data('series');
+  if (d.status !== 'ok' || !d.data.length) return;
+  const months = d.data.map((r) => r.月份);
+  const n = b.dataset.preset;
+  dash.setParams({from: n === 'all' ? months[0] : months[Math.max(0, months.length - Number(n))], to: months[months.length - 1]});
+}));
+document.querySelectorAll('button[data-rkflow]').forEach((b) => b.addEventListener('click', () => {
+  TX.rkFlow = b.dataset.rkflow;
+  document.querySelectorAll('button[data-rkflow]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+  ['rkyear', 'rktable', 'rktitle', 'rktrend'].forEach((n) => dash.draw(n));
+}));
+document.querySelectorAll('.tx-sw, .tx-swl, .tx-dot').forEach((s) => { s.style.background = dash.colors[Number(s.dataset.ci || 0)]; });
+document.querySelectorAll('[data-ci-text]').forEach((s) => { s.style.color = dash.colors[Number(s.dataset.ciText)]; });
+
+// ---------- Drawings ----------
+TX.picked = (items) => { const hs = dash.params().hs; return (Array.isArray(hs) ? hs : (hs ? [hs] : [])).filter((h) => items.some((p) => p.hs_code === h)); };
+dash.draw('hschips', (box) => {
+  const d = dash.data('products');
+  const cat = dash.params().cat || 'PCB';
+  const items = d.status === 'ok' ? d.data.filter((r) => r.category === cat) : [];
+  const picked = TX.picked(items);
+  const chip = (label, code, on, onClick) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tx-chip'; b.setAttribute('aria-pressed', String(on));
+    const bx = document.createElement('span'); bx.className = 'tx-box';
+    const t = document.createElement('span'); t.textContent = label;
+    b.append(bx, t);
+    if (code) { const c = document.createElement('span'); c.className = 'tx-code'; c.textContent = code; b.appendChild(c); }
+    b.addEventListener('click', onClick);
+    return b;
+  };
+  const kids = [chip('全部產品', '', !picked.length, () => dash.setParams({hs: []}))];
+  for (const r of items) {
+    const on = picked.includes(r.hs_code);
+    kids.push(chip(TX.pname(r), r.hs_code, on, () => {
+      let next = on ? picked.filter((h) => h !== r.hs_code) : [...picked, r.hs_code];
+      if (next.length === items.length) next = [];
+      dash.setParams({hs: next});
+    }));
+  }
+  box.replaceChildren(...kids);
+});
+
+dash.draw('scope', (el) => {
+  const d = dash.data('products');
+  const cat = dash.params().cat || 'PCB';
+  const catName = cat === 'PCB' ? 'PCB 電路板' : 'CCL 銅箔基板';
+  const items = d.status === 'ok' ? d.data.filter((r) => r.category === cat) : [];
+  const picked = TX.picked(items);
+  const names = items.filter((r) => picked.includes(r.hs_code)).map((r) => TX.pname(r));
+  el.textContent = catName + '・' + (names.length ? names.join(' + ') : '全部產品') + ' 進出口';
+});
+
+dash.draw('rangelabel', (el) => {
+  const d = dash.data('period');
+  const r = d.status === 'ok' && Array.isArray(d.data) && d.data[0];
+  el.textContent = r ? r.起 + ' ～ ' + r.迄 + '（' + r.月數 + ' 個月）' : '—';
+});
+
+const setValue = (el, row) => {
+  el.classList.remove('dash-skeleton', 'is-good', 'is-bad');
+  const f = el.dataset.field;
+  const v = row ? row[f] : null;
+  if (f === '月份') { el.textContent = v || '—'; return; }
+  if (f.includes('率')) {
+    el.textContent = v == null ? '—' : TX.nf.format(Math.abs(v)) + '%';
+    if (v != null && Math.abs(v) >= 0.05) el.classList.add(v > 0 ? 'is-good' : 'is-bad');
+    return;
+  }
+  el.textContent = TX.usd(v);
+  if (f === '貿易餘額' && v != null && v < 0) el.classList.add('is-bad');
+};
+dash.draw('lv', (el) => {
+  const d = dash.data('latest');
+  if (d.status === 'loading') return;
+  setValue(el, d.status === 'ok' && Array.isArray(d.data) ? d.data[0] : null);
+});
+dash.draw('pv', (el) => {
+  const d = dash.data('period');
+  if (d.status === 'loading') return;
+  setValue(el, d.status === 'ok' && Array.isArray(d.data) ? d.data[0] : null);
+});
+dash.draw('bars', (el) => {
+  const d = dash.data('series'), pd = dash.data('period');
+  if (pd.status === 'loading') return;
+  if (!TX.ready(el, d)) return;
+  const per = pd.status === 'ok' && pd.data[0];
+  if (!per) return;
+  let rows = d.data.filter((r) => r.月份 >= per.起 && r.月份 <= per.迄).map((r) => ({key: r.月份, label: r.月份, 出口: r.出口, 進口: r.進口, 餘額: r.貿易餘額, n: 1}));
+  if (TX.gran === '年') {
+    const by = new Map();
+    for (const r of rows) {
+      const y = r.key.slice(0, 4);
+      const a = by.get(y) || {key: y, 出口: 0, 進口: 0, 餘額: 0, n: 0};
+      a.出口 += r.出口; a.進口 += r.進口; a.餘額 += r.餘額; a.n += 1; by.set(y, a);
+    }
+    rows = [...by.values()].filter((a) => a.n === 12).map((a) => ({...a, label: a.key}));
+    if (!rows.length) { el.classList.remove('dash-skeleton'); const p = document.createElement('p'); p.className = 'tx-msg'; p.textContent = '所選區間內沒有完整的年份（1–12 月），請用下方時間條拉長區間。'; el.replaceChildren(p); return; }
+  }
+  const W0 = Math.max(260, el.clientWidth);
+  const H = Math.round(Math.max(280, Math.min(380, W0 * 0.42)));
+  const {svg, W} = TX.svg(el, H, '出口與進口長條圖及貿易餘額折線，' + per.起 + ' 至 ' + per.迄 + '，單位千美元');
+  const top = 12, bottom = H - 26, mr = 6;
+  const lo = Math.min(0, d3.min(rows, (r) => r.餘額)), hi = Math.max(0, d3.max(rows, (r) => Math.max(r.出口, r.進口, r.餘額)));
+  const y = d3.scaleLinear().domain([lo, hi || 1]).nice().range([bottom, top]);
+  const yt = y.ticks(6);
+  const tick = (v) => TX.axisNum(v);
+  const ml = Math.ceil(TX.measure(svg, yt.map(tick))) + 12;
+  const dense = rows.length > 60;
+  const maxStep = 140;
+  const padX = Math.max(0, ((W - ml - mr) - rows.length * maxStep) / 2);
+  const x = d3.scaleBand().domain(rows.map((r) => r.key)).range([ml + padX, W - mr - padX]).paddingInner(dense ? 0.1 : 0.25);
+  const x2 = d3.scaleBand().domain(['出口', '進口']).range([0, x.bandwidth()]).padding(dense ? 0 : 0.08);
+  svg.append('g').attr('class', 'tx-gridl').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', (v) => y(v)).attr('y2', (v) => y(v));
+  svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 8).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(tick);
+  const monthly = TX.gran !== '年';
+  const fmtLabel = (r) => (!monthly ? r.label : (rows.length > 36 ? r.key.slice(0, 4) : r.key));
+  const lw = TX.measure(svg, [fmtLabel(rows[rows.length - 1])]) + 12;
+  let step = Math.max(1, Math.ceil(rows.length * lw / Math.max(1, W - ml - mr)));
+  let shown;
+  if (monthly && rows.length > 36) { const ys = Math.max(1, Math.ceil(step / 12)); shown = rows.filter((r) => r.key.slice(5) === '01' && Number(r.key.slice(0, 4)) % ys === 0); }
+  else shown = rows.filter((r, i) => (rows.length - 1 - i) % step === 0);
+  svg.append('g').selectAll('text').data(shown).join('text').attr('x', (r) => x(r.key) + x.bandwidth() / 2).attr('y', H - 8).attr('text-anchor', 'middle').text(fmtLabel);
+  const hover = svg.append('rect').attr('class', 'tx-hover').attr('y', top).attr('height', bottom - top).attr('width', x.step()).style('opacity', 0);
+  const g = svg.append('g').selectAll('g').data(rows).join('g').attr('transform', (r) => 'translate(' + x(r.key) + ',0)');
+  ['出口', '進口'].forEach((k, i) => {
+    g.append('rect').attr('x', x2(k)).attr('width', Math.max(1, x2.bandwidth())).attr('y', (r) => y(Math.max(0, r[k]))).attr('height', (r) => Math.abs(y(0) - y(r[k]))).style('fill', dash.colors[i]);
+  });
+  svg.append('line').attr('class', 'tx-zero').attr('x1', ml).attr('x2', W - mr).attr('y1', y(0)).attr('y2', y(0));
+  const cx = (r) => x(r.key) + x.bandwidth() / 2;
+  svg.append('path').datum(rows).attr('d', d3.line().x(cx).y((r) => y(r.餘額)))
+    .style('fill', 'none').style('stroke', dash.colors[2]).style('stroke-width', 2).style('stroke-linejoin', 'round').style('pointer-events', 'none');
+  if (rows.length <= 40) {
+    svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', cx).attr('cy', (r) => y(r.餘額)).attr('r', 3)
+      .style('fill', dash.colors[2]).style('stroke', 'var(--color-panel)').style('stroke-width', 1).style('pointer-events', 'none');
+  }
+  g.append('rect').attr('x', -x.step() * x.paddingInner() / 2).attr('width', x.step()).attr('y', top).attr('height', bottom - top).style('fill', 'transparent')
+    .on('pointermove', (ev, r) => {
+      const [px, py] = d3.pointer(ev, el);
+      hover.attr('x', x(r.key) - x.step() * x.paddingInner() / 2).style('opacity', 1);
+      const title = monthly ? r.key : r.key + ' 年';
+      TX.tip(el, px, py, title, [{name: '出口', value: TX.usd(r.出口), color: dash.colors[0]}, {name: '進口', value: TX.usd(r.進口), color: dash.colors[1]}, {name: '貿易餘額', value: TX.usd(r.餘額), color: dash.colors[2]}]);
+    })
+    .on('pointerleave', () => { hover.style('opacity', 0); TX.tip(el); });
+  TX.tip(el);
+});
+
+dash.draw('brush', (el) => {
+  const d = dash.data('series'), pd = dash.data('period');
+  if (pd.status === 'loading') return;
+  if (!TX.ready(el, d)) return;
+  const per = pd.status === 'ok' && pd.data[0];
+  if (!per) return;
+  const rows = d.data.map((r) => ({...r, t: TX.date(r.月份)}));
+  const H = 76;
+  const {svg, W} = TX.svg(el, H, '時間區間選擇條，可拖曳選擇 ' + rows[0].月份 + ' 至 ' + rows[rows.length - 1].月份 + ' 之間的區間');
+  const top = 4, bottom = H - 22, ml = 4, mr = 4;
+  const x = d3.scaleUtc().domain([rows[0].t, d3.utcMonth.offset(rows[rows.length - 1].t, 1)]).range([ml, W - mr]);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => Math.max(r.出口, r.進口)) || 1]).range([bottom, top]);
+  ['出口', '進口'].forEach((k, i) => {
+    svg.append('path').datum(rows).attr('d', d3.line().x((r) => x(r.t) + 1).y((r) => y(r[k])))
+      .style('fill', 'none').style('stroke', dash.colors[i]).style('stroke-width', 1).style('opacity', 0.8);
+  });
+  svg.append('line').attr('class', 'tx-zero').attr('x1', ml).attr('x2', W - mr).attr('y1', bottom).attr('y2', bottom);
+  const ystep = Math.max(1, Math.ceil((rows.length / 12) / Math.max(1, (W - ml - mr) / 44)));
+  const yt = x.ticks(d3.utcYear.every(ystep)).filter((t) => x(t) >= ml + 12 && x(t) <= W - mr - 12);
+  svg.append('g').selectAll('text').data(yt).join('text').attr('x', (t) => x(t)).attr('y', H - 6).attr('text-anchor', 'middle').text(d3.utcFormat('%Y'));
+  const snap = (px) => d3.utcMonth.round(x.invert(px));
+  const f = d3.utcFormat('%Y-%m');
+  const init = [x(TX.date(per.起)), x(d3.utcMonth.offset(TX.date(per.迄), 1))];
+  let handles = null;
+  const brush = d3.brushX().extent([[ml, top - 2], [W - mr, bottom + 2]])
+    .on('brush', (ev) => {
+      if (handles && ev.selection) handles.data(ev.selection).attr('x', (v) => v - 3);
+      if (!ev.sourceEvent || !ev.selection) return;
+      const a = snap(ev.selection[0]); let b = d3.utcMonth.offset(snap(ev.selection[1]), -1); if (b < a) b = a;
+      TX.tip(el, ev.selection[0], 10, f(a) + ' ～ ' + f(b), []);
+    })
+    .on('end', (ev) => {
+      if (!ev.sourceEvent) return;
+      TX.tip(el);
+      if (!ev.selection) { gb.call(brush.move, init); return; }
+      const a = snap(ev.selection[0]); let b = d3.utcMonth.offset(snap(ev.selection[1]), -1); if (b < a) b = a;
+      dash.setParams({from: f(a), to: f(b)});
+    });
+  const gb = svg.append('g').call(brush);
+  handles = svg.append('g').selectAll('rect').data(init).join('rect').attr('class', 'tx-handle')
+    .attr('x', (v) => v - 3).attr('y', (top + bottom) / 2 - 10).attr('width', 6).attr('height', 20).attr('rx', 2);
+  gb.call(brush.move, init);
+  TX.tip(el);
+});
+
+dash.draw('detailtable', (tb) => {
+  const d = dash.data('series'), pd = dash.data('period');
+  const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'tx-msg'; td.textContent = t; tr.appendChild(td); tb.replaceChildren(tr); };
+  if (d.status === 'loading' || pd.status === 'loading') { msg('載入中…'); return; }
+  const per = pd.status === 'ok' && pd.data[0];
+  if (d.status !== 'ok' || !d.data.length || !per) { msg(d.status === 'error' || d.status === 'missing' ? '這張表的資料沒有載入成功。' : '—'); return; }
+  const all = d.data.filter((r) => r.月份 >= per.起 && r.月份 <= per.迄).reverse();
+  const rows = TX.showAll ? all : all.slice(0, 12);
+  const trs = rows.map((r) => {
+    const tr = document.createElement('tr');
+    const cells = [[r.月份], [r.出口, 'usd'], [r.出口年增率, 'pct'], [r.進口, 'usd'], [r.進口年增率, 'pct'], [r.貿易餘額, 'bal']];
+    for (const [v, kind] of cells) {
+      const td = document.createElement('td');
+      if (!kind) td.textContent = v;
+      else if (kind === 'pct') { td.textContent = TX.pct(v); if (v != null && Math.abs(v) >= 0.05) td.classList.add(v > 0 ? 'is-good' : 'is-bad'); }
+      else if (kind === 'bal') { td.textContent = (v > 0 ? '+' : '') + TX.usd(v); td.classList.add(v >= 0 ? 'is-good' : 'is-bad'); }
+      else td.textContent = TX.usd(v);
+      tr.appendChild(td);
+    }
+    return tr;
+  });
+  if (all.length > 12) {
+    const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 6; td.className = 'tx-morecell';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tx-more'; b.setAttribute('aria-expanded', String(TX.showAll));
+    b.textContent = TX.showAll ? '收合，只顯示最近 12 個月' : '展開其餘 ' + (all.length - 12) + ' 個月（' + all[all.length - 1].月份 + ' ～ ' + all[12].月份 + '）';
+    b.addEventListener('click', () => { TX.showAll = !TX.showAll; dash.draw('detailtable'); });
+    td.appendChild(b); tr.appendChild(td); trs.push(tr);
+  }
+  tb.replaceChildren(...trs);
+});
+
+// ---------- Country ranking (PCB only) ----------
+const RK_CAT = 'PCB';
+const rkAll = (d) => (d.status === 'ok' ? d.data.filter((r) => r.品類 === RK_CAT && r.方向 === TX.rkFlow) : []);
+const rkYears = (d) => [...new Set(rkAll(d).map((r) => r.年))].sort().reverse();
+const rkYear = (d) => { const ys = rkYears(d); if (!TX.rkYear || !ys.includes(TX.rkYear)) TX.rkYear = ys[0] || null; return TX.rkYear; };
+const rkRows = (d) => { const y = rkYear(d); return rkAll(d).filter((r) => r.年 === y); };
+const rkEnc = (s) => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D').replace(/,/g, '%2C');
+
+dash.draw('rkyear', (sel) => {
+  const d = dash.data('ranking');
+  const years = rkYears(d);
+  rkYear(d);
+  sel.replaceChildren(...(years.length ? years.map((yr) => new Option(yr + ' 年', yr)) : [new Option('—', '')]));
+  sel.value = TX.rkYear || '';
+  sel.disabled = !years.length;
+  sel.onchange = () => { TX.rkYear = sel.value; dash.draw('rktable'); };
+});
+
+dash.draw('rktable', (tb) => {
+  const d = dash.data('ranking');
+  const msg = (t) => { const tr = document.createElement('tr'); const td = document.createElement('td'); td.colSpan = 4; td.className = 'tx-msg'; td.textContent = t; tr.appendChild(td); tb.replaceChildren(tr); };
+  if (d.status === 'loading') { msg('載入中…'); return; }
+  if (d.status !== 'ok') { msg(d.status === 'error' || d.status === 'missing' ? '國別資料沒有載入成功。' : '—'); return; }
+  const rows = rkRows(d).filter((r) => r.代碼 !== 'WORLD').sort((a, b) => (a.排名 == null) - (b.排名 == null) || (a.排名 || 0) - (b.排名 || 0) || b.金額 - a.金額);
+  if (!rows.length) { msg('這一年沒有國別資料。'); return; }
+  const color = dash.colors[TX.rkFlow === '出口' ? 0 : 1];
+  tb.replaceChildren(...rows.map((r) => {
+    const tr = document.createElement('tr');
+    tr.dataset.key = [r.年, r.品類, r.方向, r.代碼].map(rkEnc).join(',');
+    if (r.排名 == null) tr.className = 'tx-oth';
+    const td1 = document.createElement('td'); td1.textContent = r.排名 == null ? '—' : String(r.排名);
+    const td2 = document.createElement('td'); td2.textContent = r.國家;
+    const td3 = document.createElement('td'); td3.textContent = TX.usdM(r.金額);
+    const td4 = document.createElement('td');
+    const wrap = document.createElement('div'); wrap.className = 'tx-share';
+    const bar = document.createElement('span'); bar.className = 'tx-share-bar';
+    const fill = document.createElement('i'); fill.style.width = Math.max(0, Math.min(100, r.占比 || 0)) + '%'; fill.style.background = r.排名 == null ? 'var(--cds-chart-muted)' : color;
+    bar.appendChild(fill);
+    const pct = document.createElement('span'); pct.className = 'tx-share-pct'; pct.textContent = r.占比 == null ? '—' : TX.nf.format(r.占比) + '%';
+    wrap.append(bar, pct); td4.appendChild(wrap);
+    tr.append(td1, td2, td3, td4);
+    return tr;
+  }));
+});
+
+dash.draw('rktitle', (el) => {
+  const d = dash.data('ranking');
+  const ys = rkYears(d);
+  el.textContent = '主要' + (TX.rkFlow === '出口' ? '出口市場' : '進口夥伴') + '歷年全球占比演變' + (ys.length ? '（' + ys[ys.length - 1] + '–' + ys[0] + '）' : '');
+});
+
+dash.draw('rktrend', (el) => {
+  const d = dash.data('ranking');
+  if (!TX.ready(el, d)) return;
+  const all = rkAll(d);
+  const year = rkYears(d)[0];
+  const top = all.filter((r) => r.年 === year && r.排名 != null && r.排名 <= 5).sort((a, b) => a.排名 - b.排名);
+  const years = [...new Set(all.map((r) => Number(r.年)))].sort((a, b) => a - b);
+  if (!top.length || !years.length) { const p = document.createElement('p'); p.className = 'tx-msg'; p.textContent = '這一年沒有國別資料。'; el.replaceChildren(p); return; }
+  const series = top.map((t, i) => ({code: t.代碼, name: t.國家, color: dash.colors[i % dash.colors.length],
+    pts: years.map((y) => { const r = all.find((a) => a.年 === String(y) && a.代碼 === t.代碼); return {y, v: r && r.占比 != null ? r.占比 : null}; })}));
+  const shownSeries = series.filter((s) => !TX.rkHide.has(s.code));
+  const W0 = Math.max(260, el.clientWidth);
+  const H = Math.round(Math.max(280, Math.min(400, W0 * 0.42)));
+  const {svg, W} = TX.svg(el, H, '主要' + TX.rkFlow + '國家（依 ' + year + ' 年前五大：' + series.map((s) => s.name).join('、') + '）的歷年全球占比折線圖');
+  const topM = 10, bottom = H - 26, mr = 10;
+  const ymax = d3.max(shownSeries, (s) => d3.max(s.pts, (p) => p.v)) || 1;
+  const yS = d3.scaleLinear().domain([0, ymax]).nice().range([bottom, topM]);
+  const yt = yS.ticks(6);
+  const pf = (v) => TX.axisNum(v) + '%';
+  const ml = Math.ceil(TX.measure(svg, yt.map(pf))) + 12;
+  const x = d3.scaleLinear().domain([years[0], years[years.length - 1]]).range([ml, W - mr]);
+  svg.append('g').attr('class', 'tx-gridl').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', (v) => yS(v)).attr('y2', (v) => yS(v));
+  svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 8).attr('y', (v) => yS(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text(pf);
+  const span = years[years.length - 1] - years[0];
+  const step = Math.max(1, Math.ceil(span / Math.max(1, (W - ml - mr) / 48)));
+  const xt = years.filter((y) => (y - years[0]) % step === 0);
+  svg.append('g').selectAll('text').data(xt).join('text').attr('x', (y) => x(y)).attr('y', H - 8)
+    .attr('text-anchor', (y) => (x(y) - ml < 16 ? 'start' : (W - mr - x(y) < 16 ? 'end' : 'middle'))).text((y) => String(y));
+  svg.append('line').attr('class', 'tx-zero').attr('x1', ml).attr('x2', W - mr).attr('y1', bottom).attr('y2', bottom);
+  for (const s of shownSeries) {
+    svg.append('path').datum(s.pts).attr('d', d3.line().defined((p) => p.v != null).x((p) => x(p.y)).y((p) => yS(p.v)))
+      .style('fill', 'none').style('stroke', s.color).style('stroke-width', 2).style('stroke-linejoin', 'round');
+    svg.append('g').selectAll('circle').data(s.pts.filter((p) => p.v != null)).join('circle').attr('cx', (p) => x(p.y)).attr('cy', (p) => yS(p.v)).attr('r', 2.5)
+      .style('fill', s.color).style('pointer-events', 'none');
+  }
+  const rule = svg.append('line').attr('y1', topM).attr('y2', bottom).style('stroke', 'var(--cds-chart-axis)').style('opacity', 0).style('pointer-events', 'none');
+  svg.append('rect').attr('x', ml).attr('y', 0).attr('width', Math.max(0, W - ml - mr)).attr('height', H).style('fill', 'transparent')
+    .on('pointermove', (ev) => {
+      const [px, py] = d3.pointer(ev);
+      const yr = years.reduce((best, y) => (Math.abs(x(y) - px) < Math.abs(x(best) - px) ? y : best), years[0]);
+      rule.attr('x1', x(yr)).attr('x2', x(yr)).style('opacity', 1);
+      const lines = shownSeries.map((s) => { const p = s.pts.find((q) => q.y === yr); return {name: s.name, value: p && p.v != null ? TX.nf.format(p.v) + '%' : '—', color: s.color, v: p && p.v != null ? p.v : -1}; }).sort((a, b) => b.v - a.v);
+      if (lines.length) TX.tip(el, x(yr), py, String(yr), lines);
+    })
+    .on('pointerleave', () => { rule.style('opacity', 0); TX.tip(el); });
+  const lg = document.createElement('div'); lg.className = 'tx-legend2';
+  lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', '點選國家顯示或隱藏折線');
+  for (const s of series) {
+    const b = document.createElement('button'); b.type = 'button';
+    b.setAttribute('aria-pressed', String(!TX.rkHide.has(s.code)));
+    const sw = document.createElement('i'); sw.className = 'tx-sw'; sw.style.background = s.color;
+    b.append(sw, document.createTextNode(s.name));
+    b.addEventListener('click', () => { if (TX.rkHide.has(s.code)) TX.rkHide.delete(s.code); else TX.rkHide.add(s.code); dash.draw('rktrend'); });
+    lg.appendChild(b);
+  }
+  el.appendChild(lg);
+  TX.tip(el);
+});
+
+  </script>
+  <script>dash.start();</script>
+</body>
+</html>
